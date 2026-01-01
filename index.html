@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>OBS Weather</title>
+
+<style>
+  body {
+    margin: 0;
+    background: transparent;
+    font-family: Arial, sans-serif;
+    color: white;
+  }
+
+  #weather-box {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 22px;
+    background: rgba(0,0,0,0.55);
+    border-radius: 14px;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+  }
+
+  #weather-box.show {
+    opacity: 1;
+  }
+
+  #icon {
+    width: 64px;
+    height: 64px;
+  }
+
+  #text {
+    line-height: 1.2;
+  }
+
+  #temp {
+    font-size: 32px;
+    font-weight: bold;
+  }
+
+  #desc {
+    font-size: 16px;
+    text-transform: capitalize;
+  }
+
+  #city {
+    font-size: 14px;
+    opacity: 0.85;
+  }
+</style>
+</head>
+
+<body>
+
+<div id="weather-box">
+  <img id="icon" src="" alt="">
+  <div id="text">
+    <div id="temp">--°</div>
+    <div id="desc">Loading...</div>
+    <div id="city"></div>
+  </div>
+</div>
+
+<script>
+const API_KEY = "a2d9a5d2b0af024c8462cfdfa36c84b4";
+const CITY = "Egilsstadir";
+const UNITS = "metric"; // metric = °C, imperial = °F
+
+const box = document.getElementById("weather-box");
+
+function loadWeather() {
+  fetch(`https://api.openweathermap.org/data/2.5/weather?q=${CITY}&units=${UNITS}&appid=${API_KEY}`)
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById("temp").innerText =
+        Math.round(d.main.temp) + "°";
+
+      document.getElementById("desc").innerText =
+        d.weather[0].description;
+
+      document.getElementById("city").innerText =
+        d.name;
+
+      document.getElementById("icon").src =
+        `https://openweathermap.org/img/wn/${d.weather[0].icon}@2x.png`;
+
+      box.classList.add("show");
+    })
+    .catch(() => {
+      document.getElementById("desc").innerText = "Weather unavailable";
+    });
+}
+
+// initial load
+loadWeather();
+
+// refresh every 10 minutes
+setInterval(loadWeather, 600000);
+</script>
+
+</body>
+</html>
+
+
